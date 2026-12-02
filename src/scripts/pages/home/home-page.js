@@ -65,11 +65,12 @@ export default class HomePage {
         <div class="row justify-content-center">
           <div class="col-md-6 mb-4">
             <div class="info-section">
-              <h4>👨‍💻 Virgiawan</h4>
-              <p>Portfolio Web Developer — <a href="https://virgiawan.com/projects" target="_blank" rel="noopener noreferrer">virgiawan.com/projects</a></p>
-              
+              <h4>👨‍💻 Achmad Eriel Pangestu</h4>
+              <p class="mb-1">Mahasiswa Teknik Informatika, UNISNU Jepara</p>
+              <p class="small text-muted">Kontributor Web &amp; Pemeliharaan: Virgiawan (<a href="https://virgiawan.com/projects" target="_blank" rel="noopener noreferrer">virgiawan.com/projects</a>)</p>
+
               <h5 class="mt-4">📌 Tujuan Pengembangan</h5>
-              <p>Proyek portofolio aplikasi web untuk memprediksi harga saham BBRI berbasis data historis menggunakan Algoritma Least Square dan MAPE sebagai evaluasi akurasi.</p>
+              <p>Sebagai pemenuhan tugas akhir/skripsi pengembang dan Membantu investor memprediksi harga saham berbasis web dengan Algoritma Least Square dan MAPE sebagai evaluasi akurasi.</p>
             </div>
           </div>
           

@@ -1,6 +1,6 @@
 # Estimasi Harga Saham BBRI
 
-Demo portofolio **Estimasi Harga Saham BBRI (PT Bank Rakyat Indonesia Tbk)** oleh **Virgiawan** ([virgiawan.com/projects](https://virgiawan.com/projects)). Aplikasi menjalankan inferensi **Regresi Linear (Least Squares Loss)** dengan **TensorFlow.js** langsung di browser (_client-side inference_).
+Demo portofolio **Estimasi Harga Saham BBRI (PT Bank Rakyat Indonesia Tbk)** oleh **Achmad Eriel Pangestu**, peneliti dan pengembang proyek tugas akhir/skripsi Teknik Informatika UNISNU Jepara, bersama **Virgiawan** ([virgiawan.com/projects](https://virgiawan.com/projects)) sebagai kontributor web dan pemelihara demo. Aplikasi menjalankan inferensi **Regresi Linear (Least Squares Loss)** dengan **TensorFlow.js** langsung di browser (_client-side inference_).
 
 > **Disclaimer:** Proyek ini hanya demo eksperimen dan rekayasa web. Hasilnya bukan saran atau rekomendasi investasi, bukan jaminan akurasi prediksi masa depan, dan tidak memodelkan sentimen pasar maupun aksi korporasi.
 
@@ -54,4 +54,4 @@ Trailing slash menjaga resolusi URL relatif agar tetap berada di direktori aplik
 - [Arsitektur aplikasi](docs/ARCHITECTURE.md)
 - [Keamanan](SECURITY.md)
 
-© 2026 Virgiawan. All rights reserved.
+© 2025–2026 Achmad Eriel Pangestu & Virgiawan. All rights reserved.

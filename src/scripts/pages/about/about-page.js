@@ -109,12 +109,13 @@ export default class AboutPage {
         <h3 class="section-subtitle">Hubungi Pengembang</h3>
         <p>Untuk pertanyaan, saran, atau umpan balik terkait aplikasi prediksi harga saham BBRI, silakan hubungi:</p>
         <div style="background-color: var(--secondary-color); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 20px; border-radius: 8px; margin-top: 20px;">
-          <h3 class="section-subtitle" style="margin-top: 0;">Virgiawan</h3>
-          <p>Portfolio Web Developer</p>
+          <h3 class="section-subtitle" style="margin-top: 0;">Achmad Eriel Pangestu</h3>
+          <p>Mahasiswa Teknik Informatika<br>UNISNU Jepara</p>
           
           <div class="contact-info">
             <div class="contact-item">
-              <p>🌐 Portfolio: <a href="https://virgiawan.com/projects" target="_blank" rel="noopener noreferrer">virgiawan.com/projects</a></p>
+              <p class="mb-1">✉️ Email: 181240000792@unisnu.ac.id</p>
+              <p class="mb-0">🌐 Kontributor Web &amp; Pemeliharaan Demo: Virgiawan (<a href="https://virgiawan.com/projects" target="_blank" rel="noopener noreferrer">virgiawan.com/projects</a>)</p>
             </div>
           </div>
         </div>
