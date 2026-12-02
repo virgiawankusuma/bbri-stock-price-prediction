@@ -31,14 +31,14 @@ export default class PredictResult {
         <div class="card pt-4 shadow-sm">
           <div class="card-body">
             <h2 class="section-title mb-3 text-center">📊 Hasil Prediksi</h2>
-            <h3 class="section-subtitle text-center">Estimasi Harga Penutupan (Close) untuk tanggal observasi yang dipilih</h3>
+            <h3 class="section-subtitle text-center">Perkiraan Harga Saham BBRI Mendatang</h3>
 
             <div class="text-center mb-3">
               <div class="prediction-value">
                 Rp. ${escapeHtml(predictionValue)} <i class="fa-solid ${predictionDirectionIcon}" aria-hidden="true"></i>
               </div>
               <p class="text-muted">
-                ${escapeHtml(predictionDate)} · Selisih terhadap Adjusted Close input: Rp. ${escapeHtml(this.result?.predictedPrice.change ?? '–')}
+                ${escapeHtml(predictionDate)}
               </p>
               <div class="mb-3 ${predictionDirection === 'up' ? 'text-success' : 'text-danger'}"> 
                 ${escapeHtml(predictionDirection === 'up' ? '+' : '')} ${escapeHtml(predictionChange)}% dari harga penutupan sebelumnya

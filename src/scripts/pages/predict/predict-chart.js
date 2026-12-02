@@ -8,7 +8,7 @@ export default class PredictChart {
   }
 
   render() {
-    return `<h2 class="section-title text-center">Evaluasi harga historis</h2><h3 class="section-subtitle text-center">Close aktual dan estimasi</h3><div class="chart-container"><canvas id="predict-chart" aria-label="Grafik Close aktual dan estimasi" role="img"></canvas></div>`;
+    return `<h2 class="section-title mb-3 text-center">📈 Grafik Perbandingan Harga</h2><h3 class="section-subtitle text-center">Visualisasi Tren: Harga Aktual vs Prediksi</h3><div class="chart-container"><canvas id="predict-chart" aria-label="Grafik Visualisasi Tren: Harga Aktual vs Prediksi" role="img"></canvas></div>`;
   }
 
   init() {
@@ -20,15 +20,15 @@ export default class PredictChart {
         labels: [...labels].reverse(),
         datasets: [
           {
-            label: 'Close aktual',
+            label: 'Harga Aktual',
             data: [...actualPrices].reverse(),
-            borderColor: '#146c43',
+            borderColor: 'rgba(75, 192, 192, 1)',
             backgroundColor: 'rgba(75, 192, 192, 0.2)',
           },
           {
-            label: 'Close estimasi',
+            label: 'Harga Prediksi',
             data: [...predictedPrices].reverse(),
-            borderColor: '#b91c1c',
+            borderColor: 'rgba(255, 99, 132, 1)',
             backgroundColor: 'rgba(255, 99, 132, 0.2)',
           },
         ],

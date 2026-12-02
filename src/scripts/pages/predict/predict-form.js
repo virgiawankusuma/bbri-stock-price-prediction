@@ -15,20 +15,21 @@ export default class PredictForm {
   render() {
     return `
       <section class="container my-5">
-        <h3 class="section-subtitle">Data Saham Harian</h3><p>Data historis saham BBRI. Sumber: <a href="https://finance.yahoo.com/quote/BBRI.JK/history" target="_blank" rel="noopener noreferrer">Yahoo Finance BBRI.JK</a>.</p>
-        <p id="data-status-badge" class="data-status-bar" role="status"></p>
+        <h3 class="section-subtitle">Data Saham Harian</h3>
+        <p class="mb-0">Silakan masukkan informasi saham berikut:</p>
+        <small class="text-muted mb-4">Anda dapat melihat data historis saham BBRI di <a href="https://www.ir-bri.com/stock_chart_interactive.html" target="_blank" rel="noopener noreferrer">IR:IC BRI</a> atau <a href="https://finance.yahoo.com/quote/BBRI.JK/history" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>.<br></small>
         <div id="data-error-banner" class="alert alert-danger" role="alert" hidden></div>
         <div id="pending-live-banner" class="alert alert-info" role="status" hidden></div>
-        <form class="row g-3" id="predict-form" novalidate>
-          <div class="col-md-6"><label class="form-label" for="datePicker">Tanggal observasi</label><input id="datePicker" name="tanggal" class="form-control" required readonly disabled></div>
-          <div class="col-md-6"><label class="form-label" for="open">Open</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="open" name="open" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
-          <div class="col-md-6"><label class="form-label" for="high">High</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="high" name="high" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
-          <div class="col-md-6"><label class="form-label" for="low">Low</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="low" name="low" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
-          <div class="col-md-6"><label class="form-label" for="volume">Volume</label><div class="input-group has-validation"><input id="volume" name="volume" class="form-control" type="number" step="any" required disabled><span class="input-group-text">Lembar</span><div class="invalid-feedback"></div></div></div>
-          <div class="col-md-6"><label class="form-label" for="adjusted_close">Adjusted Close</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="adjusted_close" name="adjusted_close" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
-          <div class="col-12"><div class="alert alert-info">Pilih tanggal observasi dan tinjau data sebelum mengirim.</div><div id="form-error-banner" class="alert alert-danger" role="alert" hidden></div>
+        <form class="row g-3 mt-4" id="predict-form" novalidate>
+          <div class="col-md-6 mb-3"><label class="form-label" for="datePicker">📅 Tanggal</label><input id="datePicker" name="tanggal" class="form-control" required readonly disabled><div class="invalid-feedback"></div></div>
+          <div class="col-md-6 mb-3"><label class="form-label" for="open">💰 Harga Pembukaan (Open)</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="open" name="open" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
+          <div class="col-md-6 mb-3"><label class="form-label" for="high">📈 Harga Tertinggi (High)</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="high" name="high" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
+          <div class="col-md-6 mb-3"><label class="form-label" for="low">📉 Harga Terendah (Low)</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="low" name="low" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
+          <div class="col-md-6 mb-3"><label class="form-label" for="volume">📊 Volume Transaksi</label><div class="input-group has-validation"><input id="volume" name="volume" class="form-control" type="number" step="any" required disabled><span class="input-group-text">Lembar</span><div class="invalid-feedback"></div></div></div>
+          <div class="col-md-6 mb-3"><label class="form-label" for="adjusted_close">📏 Harga Penutupan (Adjusted Close)</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="adjusted_close" name="adjusted_close" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
+          <div class="col-12"><div class="alert alert-info">🔍 Data ini akan digunakan untuk memprediksi pergerakan harga saham <strong><em>Algoritma Least Square.</em></strong></div><div id="form-error-banner" class="alert alert-danger" role="alert" hidden></div>
           <div class="d-flex gap-2 align-items-center">
-            <button class="btn btn-primary px-4" id="predict-button" type="submit" disabled>Kirim Data &amp; Lihat Estimasi</button>
+            <button class="btn btn-primary px-4" id="predict-button" type="submit" disabled>Kirim Data &amp; Lihat Prediksi</button>
             <button class="btn btn-danger d-flex align-items-center" id="reset-button" type="reset" disabled><i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i> Reset</button>
           </div></div>
         </form>
@@ -69,18 +70,8 @@ export default class PredictForm {
 
   updateState(state) {
     this.state = state;
-    const badge = this.element?.querySelector('#data-status-badge');
-    const error = this.element?.querySelector('#data-error-banner');
-    if (!badge) return;
     const data = state.processedData?.data ?? [];
-    const first = data[0]?.Date;
-    const last = data[data.length - 1]?.Date;
-    badge.className = `data-status-badge--${state.status === 'error' ? 'error' : state.source || 'snapshot'}`;
-    badge.textContent = state.processedData
-      ? `Sumber: ${state.source} · Data ${first} – ${last}`
-      : state.status === 'error'
-        ? 'Data belum tersedia.'
-        : 'Memuat data historis…';
+    const error = this.element?.querySelector('#data-error-banner');
     if (error) {
       error.hidden = state.status !== 'error';
       error.innerHTML =
@@ -163,7 +154,8 @@ export default class PredictForm {
       const message = validation.errors?.[input.name];
       input.classList.toggle('is-invalid', Boolean(message));
       input.setAttribute('aria-invalid', String(Boolean(message)));
-      input.parentElement.querySelector('.invalid-feedback').textContent = message || '';
+      const fb = input.parentElement.querySelector('.invalid-feedback');
+      if (fb) fb.textContent = message || '';
     });
     const banner = form.querySelector('#form-error-banner');
     banner.hidden = validation.valid;
