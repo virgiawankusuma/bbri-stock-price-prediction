@@ -4,7 +4,7 @@
     <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/bootstrap.bundle.min.js; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.allorigins.win; object-src 'none'; base-uri 'self'; form-action 'self';"
+      content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.allorigins.win; object-src 'none'; base-uri 'self'; form-action 'self';"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BBRI Stock Price Estimation</title>
@@ -75,6 +75,67 @@
               >
                 BBRI
               </text>
+              <circle cx="182" cy="50" r="4" fill="#0069d9" />
+              <line
+                x1="229"
+                y1="42"
+                x2="249"
+                y2="52"
+                stroke="#0069d9"
+                stroke-width="1.5"
+                stroke-dasharray="3,2"
+              />
+              <line
+                x1="249"
+                y1="52"
+                x2="269"
+                y2="37"
+                stroke="#0069d9"
+                stroke-width="1.5"
+                stroke-dasharray="3,2"
+              />
+              <line
+                x1="269"
+                y1="37"
+                x2="289"
+                y2="57"
+                stroke="#0069d9"
+                stroke-width="1.5"
+                stroke-dasharray="3,2"
+              />
+              <path d="M200,45 L210,45 L205,55 Z" fill="#0069d9" />
+              <rect
+                x="225"
+                y="38"
+                width="8"
+                height="8"
+                fill="#0069d9"
+                transform="rotate(45, 229, 42)"
+              />
+              <rect
+                x="245"
+                y="48"
+                width="8"
+                height="8"
+                fill="#0069d9"
+                transform="rotate(45, 249, 52)"
+              />
+              <rect
+                x="265"
+                y="33"
+                width="8"
+                height="8"
+                fill="#0069d9"
+                transform="rotate(45, 269, 37)"
+              />
+              <rect
+                x="285"
+                y="53"
+                width="8"
+                height="8"
+                fill="#0069d9"
+                transform="rotate(45, 289, 57)"
+              />
               <text x="100" y="75" font-family="Arial, sans-serif" font-size="18" fill="#444">
                 Predict
               </text>
@@ -106,9 +167,9 @@
     <footer class="footer text-center">
       <div class="container">
         <p>© 2026 Virgiawan. All rights reserved.</p>
-        <p class="mb-0">
-          Demo estimasi harga penutupan (Close) dengan Regresi Linear / Least Squares Loss
-          menggunakan TensorFlow.js. Bukan saran investasi.
+        <p class="mb-0 small opacity-75">
+          Demo portofolio Regresi Linear (Least Squares Loss) dengan TensorFlow.js. Bukan saran
+          investasi.
         </p>
       </div>
     </footer>

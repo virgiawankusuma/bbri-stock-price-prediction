@@ -14,21 +14,23 @@ export default class PredictForm {
 
   render() {
     return `
-      <section class="container my-5 predict-surface">
-        <h2 class="section-title">Data saham harian</h2>
+      <section class="container my-5">
+        <h3 class="section-subtitle">Data Saham Harian</h3><p>Data historis saham BBRI. Sumber: <a href="https://finance.yahoo.com/quote/BBRI.JK/history" target="_blank" rel="noopener noreferrer">Yahoo Finance BBRI.JK</a>.</p>
         <p id="data-status-badge" class="data-status-bar" role="status"></p>
         <div id="data-error-banner" class="alert alert-danger" role="alert" hidden></div>
-        <div id="pending-live-banner" class="alert alert-info" hidden></div>
+        <div id="pending-live-banner" class="alert alert-info" role="status" hidden></div>
         <form class="row g-3" id="predict-form" novalidate>
           <div class="col-md-6"><label class="form-label" for="datePicker">Tanggal observasi</label><input id="datePicker" name="tanggal" class="form-control" required readonly disabled></div>
-          <div class="col-md-6"><label class="form-label" for="open">Harga Pembukaan (Open)</label><input id="open" name="open" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
-          <div class="col-md-6"><label class="form-label" for="high">Harga Tertinggi (High)</label><input id="high" name="high" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
-          <div class="col-md-6"><label class="form-label" for="low">Harga Terendah (Low)</label><input id="low" name="low" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
-          <div class="col-md-6"><label class="form-label" for="volume">Volume (Lembar)</label><input id="volume" name="volume" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
-          <div class="col-md-6"><label class="form-label" for="adjusted_close">Adjusted Close</label><input id="adjusted_close" name="adjusted_close" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
-          <div class="col-12"><div id="form-error-banner" class="alert alert-danger" role="alert" hidden></div>
-          <button class="btn btn-primary" id="predict-button" type="submit" disabled>Estimasi Close</button>
-          <button class="btn btn-outline-secondary" id="reset-button" type="reset" disabled>Reset</button></div>
+          <div class="col-md-6"><label class="form-label" for="open">Open</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="open" name="open" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
+          <div class="col-md-6"><label class="form-label" for="high">High</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="high" name="high" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
+          <div class="col-md-6"><label class="form-label" for="low">Low</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="low" name="low" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
+          <div class="col-md-6"><label class="form-label" for="volume">Volume</label><div class="input-group has-validation"><input id="volume" name="volume" class="form-control" type="number" step="any" required disabled><span class="input-group-text">Lembar</span><div class="invalid-feedback"></div></div></div>
+          <div class="col-md-6"><label class="form-label" for="adjusted_close">Adjusted Close</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="adjusted_close" name="adjusted_close" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
+          <div class="col-12"><div class="alert alert-info">Pilih tanggal observasi dan tinjau data sebelum mengirim.</div><div id="form-error-banner" class="alert alert-danger" role="alert" hidden></div>
+          <div class="d-flex gap-2 align-items-center">
+            <button class="btn btn-primary px-4" id="predict-button" type="submit" disabled>Kirim Data &amp; Lihat Estimasi</button>
+            <button class="btn btn-danger d-flex align-items-center" id="reset-button" type="reset" disabled><i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i> Reset</button>
+          </div></div>
         </form>
       </section>
       <div id="predict-result-container"></div>`;
@@ -161,8 +163,7 @@ export default class PredictForm {
       const message = validation.errors?.[input.name];
       input.classList.toggle('is-invalid', Boolean(message));
       input.setAttribute('aria-invalid', String(Boolean(message)));
-      input.nextElementSibling?.classList.contains('invalid-feedback') &&
-        (input.nextElementSibling.textContent = message || '');
+      input.parentElement.querySelector('.invalid-feedback').textContent = message || '';
     });
     const banner = form.querySelector('#form-error-banner');
     banner.hidden = validation.valid;

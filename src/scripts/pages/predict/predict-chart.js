@@ -19,8 +19,18 @@ export default class PredictChart {
       data: {
         labels: [...labels].reverse(),
         datasets: [
-          { label: 'Close aktual', data: [...actualPrices].reverse(), borderColor: '#146c43' },
-          { label: 'Close estimasi', data: [...predictedPrices].reverse(), borderColor: '#b91c1c' },
+          {
+            label: 'Close aktual',
+            data: [...actualPrices].reverse(),
+            borderColor: '#146c43',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+          },
+          {
+            label: 'Close estimasi',
+            data: [...predictedPrices].reverse(),
+            borderColor: '#b91c1c',
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+          },
         ],
       },
       options: { responsive: true, plugins: { legend: { position: 'top' } } },
