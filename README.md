@@ -7,8 +7,7 @@ Demo portofolio **Estimasi Harga Saham BBRI (PT Bank Rakyat Indonesia Tbk)** ole
 ## Fitur
 
 - Inferensi TensorFlow.js lokal menggunakan `model/tfjs_model_json/model.json` dan bobot model yang disertakan.
-- Snapshot historis lokal `data/BBRI.json` sebagai fallback otomatis ketika cache belum tersedia. Snapshot berisi 808 observasi dari `2022-01-03` sampai `2025-05-21`.
-- Sinkronisasi Yahoo Finance secara opsional melalui proxy `allorigins.win`, dengan cache browser `localStorage` pada key `bbri_pred_v1_dataset`.
+- Dataset diambil dari snapshot historis lokal `data/BBRI.json` yang berisi 808 observasi dari `2022-01-03` sampai `2025-05-21`.
 - Grafik Chart.js dan tabel perbandingan Close aktual/estimasi untuk lima lag historis.
 - Evaluasi transparan menggunakan `MAPE`, `RMSE`, dan `MSE` tanpa pengali artifisial.
 - Form tanggal observasi yang mengisi variabel OHLCV serta Adjusted Close dari snapshot aktif.

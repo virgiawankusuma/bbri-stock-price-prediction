@@ -8,10 +8,9 @@ Aplikasi adalah SPA dengan Hash-Router: `#/` untuk halaman utama, `#/predict` un
 
 Alur antarmuka prediksi: `src/scripts/index.js` membuat state dan `dataContext` → `App` menerima context → `routes` membuat halaman → `PredictPage` meneruskannya ke `PredictForm`.
 
-- Saat startup, aplikasi memeriksa cache `localStorage` bernama `bbri_pred_v1_dataset`. Cache diterima jika memiliki `schemaVersion: 1`, `origin: 'yahoo'`, waktu pengambilan valid yang tidak di masa depan, dan usia maksimal 24 jam.
-- Jika cache tidak segar, data fallback dimuat dari URL relatif `./data/BBRI.json`. Kegagalan memuatnya akan menerbitkan state error.
-- Di luar jalur pemuatan awal, aplikasi meminta data Yahoo Finance melalui `api.allorigins.win`. Fetch memiliki batas waktu 8 detik melalui `AbortController`; proses ini tidak menghalangi penggunaan data cache atau snapshot.
-- Jika data baru diterima ketika data aktif sudah tersedia, state menyimpan `pendingLiveData`. UI menawarkan tombol penerapan eksplisit sehingga pembaruan tidak mengganti form yang sedang diedit tanpa persetujuan pengguna.
+- Saat startup, aplikasi memuat snapshot historis statis secara langsung dari URL relatif `./data/BBRI.json`.
+- Fetch snapshot menggunakan `AbortController` dengan batas waktu 8 detik. Payload divalidasi sebelum diaktifkan; kegagalan menerbitkan state error.
+- Aplikasi tidak menggunakan proxy `api.allorigins.win`, cache `localStorage`, maupun `pendingLiveData`.
 - `PredictForm` membaca state melalui `getDataState()` dan `subscribeDataState()`, lalu melepas langganan saat unmount.
 
 ## Pipeline model dan evaluasi

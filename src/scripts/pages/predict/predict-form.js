@@ -19,7 +19,6 @@ export default class PredictForm {
         <p class="mb-0">Silakan masukkan informasi saham berikut:</p>
         <small class="text-muted mb-4">Anda dapat melihat data historis saham BBRI di <a href="https://www.ir-bri.com/stock_chart_interactive.html" target="_blank" rel="noopener noreferrer">IR:IC BRI</a> atau <a href="https://finance.yahoo.com/quote/BBRI.JK/history" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>.<br></small>
         <div id="data-error-banner" class="alert alert-danger" role="alert" hidden></div>
-        <div id="pending-live-banner" class="alert alert-info" role="status" hidden></div>
         <form class="row g-3 mt-4" id="predict-form" novalidate>
           <div class="col-md-6 mb-3"><label class="form-label" for="datePicker">📅 Tanggal</label><input id="datePicker" name="tanggal" class="form-control" required readonly disabled><div class="invalid-feedback"></div></div>
           <div class="col-md-6 mb-3"><label class="form-label" for="open">💰 Harga Pembukaan (Open)</label><div class="input-group has-validation"><span class="input-group-text">Rp.</span><input id="open" name="open" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div></div>
@@ -80,16 +79,8 @@ export default class PredictForm {
           : '';
       error
         .querySelector('#retry-fetch-btn')
-        ?.addEventListener('click', () => this.dataContext.refreshData());
+        ?.addEventListener('click', () => this.dataContext.retryFetch());
     }
-    let pending = this.element.querySelector('#pending-live-banner');
-    pending.hidden = !state.pendingLiveData;
-    pending.innerHTML = state.pendingLiveData
-      ? `Data terbaru tersedia. <button id="apply-live-btn" class="btn btn-sm btn-outline-primary" type="button">Terapkan Data Terbaru</button>`
-      : '';
-    pending
-      .querySelector('#apply-live-btn')
-      ?.addEventListener('click', () => this.dataContext.applyPendingLiveData());
     const ready = Boolean(state.processedData?.data?.length);
     if (this.source !== state.source && ready) {
       this.source = state.source;

@@ -2,7 +2,7 @@
 
 ## Model keamanan
 
-Aplikasi ini merupakan aplikasi statis yang berjalan di browser. Aplikasi tidak memiliki backend sendiri dan tidak menyimpan API secret untuk layanan server. Permintaan data eksternal ke Yahoo Finance melalui `allorigins.win` bersifat opsional; snapshot yang dibundel menyediakan fallback lokal.
+Aplikasi ini merupakan aplikasi murni statis yang berjalan di browser dan menggunakan snapshot historis lokal `data/BBRI.json`. Aplikasi tidak memiliki backend sendiri, tidak mengambil data dari proxy eksternal, dan tidak menyimpan API secret untuk layanan server.
 
 ## Kontrol yang diterapkan
 
@@ -14,9 +14,8 @@ Aplikasi ini merupakan aplikasi statis yang berjalan di browser. Aplikasi tidak 
 - Aset CDN Bootstrap dan Font Awesome memakai Subresource Integrity SHA-512, `crossorigin="anonymous"`, dan `referrerpolicy="no-referrer"`.
 - Tautan eksternal yang membuka tab baru harus memakai `rel="noopener noreferrer"`.
 - `webpack.common.js` menggunakan allowlist untuk aset yang diterbitkan ke `dist/`, bukan menyalin seluruh pohon sumber.
-- Cache dataset berada pada `localStorage` browser dengan masa berlaku maksimal 24 jam. Data cache dianggap input eksternal dan tetap divalidasi ketika diproses.
 
-CSP mengizinkan `'unsafe-inline'` khusus pada `style-src` untuk kebutuhan style dinamis pustaka antarmuka. `script-src` tetap dibatasi pada `'self'` dan `https://cdnjs.cloudflare.com`.
+CSP mengizinkan `'unsafe-inline'` khusus pada `style-src` untuk kebutuhan style dinamis pustaka antarmuka. `script-src` dibatasi pada `'self'` dan URL Bootstrap bundle; `connect-src` dibatasi pada `'self'` dan dua URL source map Bootstrap 5.3.0.
 
 ## Pelaporan kerentanan
 
