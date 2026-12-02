@@ -1,179 +1,198 @@
-import PredictResult from './predict-result';
-import { historicalBBRIStockData } from '../../utils/get_historical_data.js';
-import { setupDatePicker, resetPredict } from '../../utils/index.js';
+import PredictResult from './predict-result.js';
+import { setupDatePicker } from '../../utils/index.js';
 import { validateForm, predict } from '../../utils/predict.js';
+import { escapeHtml } from '../../utils/core-helpers.cjs';
 
 export default class PredictForm {
-  constructor() {
+  constructor(dataContext) {
+    this.dataContext = dataContext;
     this.predictResult = new PredictResult();
-
-    this.validateForm = validateForm;
-    this.predict = predict;
+    this.unsubscribe = null;
+    this.flatpickrInstance = null;
+    this.renderToken = 0;
   }
 
   render() {
-    const jsonData = JSON.parse(localStorage.getItem('fetchData'));
-    const historicalData = historicalBBRIStockData(jsonData).data;
-    const lastRow = historicalData[historicalData.length - 1];
-
     return `
-      <section class="container my-5">
-        <h2 class="section-title d-none">📊 Masukkan Data Saham</h2>
-        <h3 class="section-subtitle">Data Saham Harian</h2>
-        <p class="mb-0">Silakan masukkan informasi saham berikut:</p>
-        <small class="text-muted mb-4">
-          Anda dapat melihat data historis saham BBRI di <a href="https://www.ir-bri.com/stock_chart_interactive.html" target="_blank" rel="noopener noreferrer">IR:IC BRI</a> atau <a href="https://finance.yahoo.com/quote/BBRI.JK/history" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>.<br>  
-        </small>
-        <form class="row g-3 mt-4" id="predict-form">
-          <div class="col-md-6 mb-3">
-            <label class="form-label">📅 Tanggal</label>
-            <input id="datePicker" type="text" class="form-control" placeholder="Loading..." readonly>
-          </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label">💰 Harga Pembukaan (Open)</label>
-            <div class="input-group">
-              <span class="input-group-text">Rp.</span>
-              <input type="number" class="form-control" placeholder="4212" value="${lastRow.Open}">
-            </div>
-          </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label">📈 Harga Tertinggi (High)</label>
-            <div class="input-group">
-              <span class="input-group-text">Rp.</span>
-              <input type="number" class="form-control" placeholder="4466" value="${lastRow.High}">
-            </div>
-          </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label">📉 Harga Terendah (Low)</label>
-            <div class="input-group">
-              <span class="input-group-text">Rp.</span>
-              <input type="number" class="form-control" placeholder="4145" value="${lastRow.Low}">
-            </div>
-          </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label">📊 Volume Transaksi</label>
-            <div class="input-group">
-              <span class="input-group-text">Rp.</span>
-              <input type="number" class="form-control" placeholder="180000" value="${lastRow.Volume}">
-            </div>
-          </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label">📏 Harga Penutupan (Adjusted Close)</label>
-            <div class="input-group">
-              <span class="input-group-text">Rp.</span>
-              <input type="number" class="form-control" placeholder="4212" value="${lastRow.AdjustedClose}">
-            </div> 
-          </div>
+      <section class="container my-5 predict-surface">
+        <h2 class="section-title">Data saham harian</h2>
+        <p id="data-status-badge" class="data-status-bar" role="status"></p>
+        <div id="data-error-banner" class="alert alert-danger" role="alert" hidden></div>
+        <div id="pending-live-banner" class="alert alert-info" hidden></div>
+        <form class="row g-3" id="predict-form" novalidate>
+          <div class="col-md-6"><label class="form-label" for="datePicker">Tanggal observasi</label><input id="datePicker" name="tanggal" class="form-control" required readonly disabled></div>
+          <div class="col-md-6"><label class="form-label" for="open">Harga Pembukaan (Open)</label><input id="open" name="open" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
+          <div class="col-md-6"><label class="form-label" for="high">Harga Tertinggi (High)</label><input id="high" name="high" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
+          <div class="col-md-6"><label class="form-label" for="low">Harga Terendah (Low)</label><input id="low" name="low" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
+          <div class="col-md-6"><label class="form-label" for="volume">Volume (Lembar)</label><input id="volume" name="volume" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
+          <div class="col-md-6"><label class="form-label" for="adjusted_close">Adjusted Close</label><input id="adjusted_close" name="adjusted_close" class="form-control" type="number" step="any" required disabled><div class="invalid-feedback"></div></div>
+          <div class="col-12"><div id="form-error-banner" class="alert alert-danger" role="alert" hidden></div>
+          <button class="btn btn-primary" id="predict-button" type="submit" disabled>Estimasi Close</button>
+          <button class="btn btn-outline-secondary" id="reset-button" type="reset" disabled>Reset</button></div>
         </form>
-
-        <div class="alert alert-info d-flex align-items-center mt-3 mb-4">
-          <small>🔍 Data ini akan digunakan untuk memprediksi pergerakan harga saham <strong><em>Algoritma Least Square.</em></strong></small>
-        </div>
-
-        <div class="d-flex gap-2 align-items-center">
-          <button class="btn btn-primary px-4" id="predict-button" type="submit" form="predict-form">
-            Kirim Data & Lihat Prediksi 
-          </button>
-          <button class="btn btn-danger d-flex align-items-center" id="reset-button" type="reset" form="predict-form">
-            <i class="fa-solid fa-rotate-left me-1"></i>
-            Reset
-          </button>
-        </div>
       </section>
-      <div id="predict-result-container"></div>
-    `;
+      <div id="predict-result-container"></div>`;
   }
 
-  init() {
-    // Inisialisasi date picker and if setup still loading, disable date input and show loading message
-    const datePicker = document.getElementById('datePicker')
-    if (datePicker) {
-      datePicker.readOnly = false;
-      setupDatePicker();
-    }
-
-    document.title = 'Prediksi Harga - BBRI Stock Price Prediction';
-    // Inisialisasi event listeners
-    const predictForm = document.getElementById('predict-form');
-    const inputFields = predictForm.querySelectorAll('input');
-    const predictButton = document.getElementById('predict-button');
-    const resetButton = document.getElementById('reset-button');
-
-    predictButton.addEventListener('click', async (event) => {
-      event.preventDefault();
-      const formData = {
-        tanggal: inputFields[0].value,
-        open: parseFloat(inputFields[1].value),
-        high: parseFloat(inputFields[2].value),
-        low: parseFloat(inputFields[3].value),
-        volume: parseFloat(inputFields[4].value),
-        adjusted_close: parseFloat(inputFields[5].value),
-      };
-
-      // is loading button
-      predictButton.disabled = true;
-      predictButton.innerHTML = 'Memproses... <i class="fa-solid fa-spinner fa-spin"></i>';
-
-      // Validasi form
-      if (!this.validateForm(formData)) {
-        predictButton.disabled = false;
-        predictButton.innerHTML = 'Kirim Data & Lihat Prediksi';
-        return;
-      }
-
-      // Lakukan prediksi
-      try {
-        const result = await this.predict(formData);
-
-        // Render hasil prediksi
-        this.predictResult.mount('predict-result-container', result);
-      } catch (error) {
-        console.error('Gagal melakukan prediksi:', error);
-      } finally {
-        // Enable button kembali
-        predictButton.disabled = false;
-        predictButton.innerHTML = 'Kirim Data & Lihat Prediksi';
-      }
-      
-    });
-
-    resetButton?.addEventListener('click', (event) => {
-      event.preventDefault();
-      resetPredict(this.predictResult);
-    });
-  }
-
-  // Method untuk merender komponen ke container
   mount(container) {
-    if (typeof container === 'string') {
-      container = document.getElementById(container);
-    }
+    this.element = typeof container === 'string' ? document.getElementById(container) : container;
+    if (!this.element) return;
+    this.element.innerHTML = this.render();
+    this.element
+      .querySelector('#predict-form')
+      .addEventListener('submit', (event) => this.submit(event));
+    this.element.querySelector('#predict-form').addEventListener('reset', (event) => {
+      event.preventDefault();
+      this.renderToken += 1;
+      this.element.querySelectorAll('.is-invalid').forEach((input) => {
+        input.classList.remove('is-invalid');
+        input.removeAttribute('aria-invalid');
+      });
+      this.element.querySelectorAll('.invalid-feedback').forEach((feedback) => {
+        feedback.textContent = '';
+      });
+      const errorBanner = this.element.querySelector('#form-error-banner');
+      errorBanner.hidden = true;
+      errorBanner.textContent = '';
+      if (this.latestEligibleRow) {
+        this.flatpickrInstance?.setDate(this.latestEligibleRow.Date, false);
+        this.fillRowInputs(this.latestEligibleRow);
+      }
+      this.predictResult.unmount();
+      this.element.querySelector('#predict-result-container').replaceChildren();
+    });
+    this.unsubscribe = this.dataContext.subscribeDataState((state) => this.updateState(state));
+    this.updateState(this.dataContext.getDataState());
+  }
 
-    if (!container) {
-      console.error('Container not found');
+  updateState(state) {
+    this.state = state;
+    const badge = this.element?.querySelector('#data-status-badge');
+    const error = this.element?.querySelector('#data-error-banner');
+    if (!badge) return;
+    const data = state.processedData?.data ?? [];
+    const first = data[0]?.Date;
+    const last = data[data.length - 1]?.Date;
+    badge.className = `data-status-badge--${state.status === 'error' ? 'error' : state.source || 'snapshot'}`;
+    badge.textContent = state.processedData
+      ? `Sumber: ${state.source} · Data ${first} – ${last}`
+      : state.status === 'error'
+        ? 'Data belum tersedia.'
+        : 'Memuat data historis…';
+    if (error) {
+      error.hidden = state.status !== 'error';
+      error.innerHTML =
+        state.status === 'error'
+          ? `${escapeHtml(state.error)} <button id="retry-fetch-btn" class="btn btn-sm btn-outline-danger" type="button">Coba lagi</button>`
+          : '';
+      error
+        .querySelector('#retry-fetch-btn')
+        ?.addEventListener('click', () => this.dataContext.refreshData());
+    }
+    let pending = this.element.querySelector('#pending-live-banner');
+    pending.hidden = !state.pendingLiveData;
+    pending.innerHTML = state.pendingLiveData
+      ? `Data terbaru tersedia. <button id="apply-live-btn" class="btn btn-sm btn-outline-primary" type="button">Terapkan Data Terbaru</button>`
+      : '';
+    pending
+      .querySelector('#apply-live-btn')
+      ?.addEventListener('click', () => this.dataContext.applyPendingLiveData());
+    const ready = Boolean(state.processedData?.data?.length);
+    if (this.source !== state.source && ready) {
+      this.source = state.source;
+    }
+    this.element
+      .querySelectorAll('#predict-form input, #predict-button, #reset-button')
+      .forEach((input) => {
+        input.disabled = !ready;
+      });
+    if (ready && this.lastData !== state.processedData) {
+      this.flatpickrInstance?.destroy();
+      this.initDatePicker(data);
+      this.lastData = state.processedData;
+    }
+  }
+
+  initDatePicker(data) {
+    const eligible = data.filter((row, index) => index >= 5 && row.Date);
+    const picker = this.element.querySelector('#datePicker');
+    if (!eligible.length || !picker) return;
+    const rows = new Map(eligible.map((row) => [row.Date, row]));
+    this.flatpickrInstance = setupDatePicker(
+      picker,
+      eligible.map((row) => row.Date),
+      eligible[eligible.length - 1].Date,
+      (date) => {
+        const row = rows.get(date);
+        if (!row) return;
+        this.fillRowInputs(row);
+      },
+    );
+    this.latestEligibleRow = eligible[eligible.length - 1];
+    this.fillRowInputs(this.latestEligibleRow);
+  }
+
+  fillRowInputs(row) {
+    for (const [name, value] of Object.entries({
+      open: row.Open,
+      high: row.High,
+      low: row.Low,
+      volume: row.Volume,
+      adjusted_close: row.AdjustedClose,
+    })) {
+      this.element.querySelector(`[name="${name}"]`).value = value ?? '';
+    }
+  }
+
+  async submit(event) {
+    event.preventDefault();
+    const form = this.element.querySelector('#predict-form');
+    const raw = Object.fromEntries(new FormData(form));
+    const validation = validateForm(raw, this.state?.processedData?.data);
+    const numericPayload = {
+      ...raw,
+      open: Number(raw.open),
+      high: Number(raw.high),
+      low: Number(raw.low),
+      volume: Number(raw.volume),
+      adjusted_close: Number(raw.adjusted_close),
+    };
+    form.querySelectorAll('input[name]').forEach((input) => {
+      const message = validation.errors?.[input.name];
+      input.classList.toggle('is-invalid', Boolean(message));
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      input.nextElementSibling?.classList.contains('invalid-feedback') &&
+        (input.nextElementSibling.textContent = message || '');
+    });
+    const banner = form.querySelector('#form-error-banner');
+    banner.hidden = validation.valid;
+    banner.textContent = validation.valid ? '' : 'Periksa kembali data yang ditandai.';
+    if (!validation.valid) {
+      form.querySelector('.is-invalid')?.focus();
       return;
     }
-
-    container.innerHTML = this.render();
-    this.init();
-    this.element = container;
+    const token = ++this.renderToken;
+    const button = form.querySelector('#predict-button');
+    button.disabled = true;
+    try {
+      const result = await predict(numericPayload, this.state.processedData);
+      if (token === this.renderToken && this.element?.isConnected) {
+        this.predictResult.mount('predict-result-container', result);
+      }
+    } catch (exception) {
+      banner.hidden = false;
+      banner.textContent = exception.message;
+    } finally {
+      if (token === this.renderToken && button.isConnected) button.disabled = false;
+    }
   }
 
   unmount() {
-    if (this.element) {
-      this.element.innerHTML = '';
-      this.element = null;
-    }
-  }
-
-  update() {
-    if (this.element) {
-      this.element.innerHTML = this.render();
-      this.init();
-    }
-  }
-
-  destroy() {
-    this.unmount();
+    this.renderToken += 1;
+    this.flatpickrInstance?.destroy();
+    this.unsubscribe?.();
+    this.predictResult.unmount();
+    if (this.element) this.element.innerHTML = '';
+    this.element = null;
   }
 }

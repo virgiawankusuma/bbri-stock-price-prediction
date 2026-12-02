@@ -1,114 +1,122 @@
 <!doctype html>
 <html lang="id">
-
-<head>
-  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>BBRI Stock Price Prediction</title>
-  <meta name="description" content="Aplikasi untuk memprediksi harga saham BBRI menggunakan Algoritma Least Squares" />
-  <meta name="keywords" content="BBRI, saham, prediksi, machine learning, least squares" />
-  <meta name="author" content="Achmad Eriel Pangestu" />
-  <meta name="theme-color" content="#0069d9" />
-  <meta name="robots" content="index, follow" />
-  <meta name="googlebot" content="index, follow" />
-
-  <link rel="shortcut icon" href="/images/favicon.png" />
-  <link rel="apple-touch-icon" href="/images/favicon.png" />
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" />
-
-  <!-- Bootstrap 5.3 CSS -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    referrerpolicy="no-referrer" />
-</head>
-
-<body>
-  <header>
-    <button id="skip-link" class="skip-link">Menuju konten utama</button>
-  </header>
-  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
-    <div class="container">
-      <a class="navbar-brand" href="">
-        <svg width="140" height="40" viewBox="10 15 285 55" xmlns="http://www.w3.org/2000/svg" class="me-2">
-          <!-- Background Shapes -->
-          <rect x="10" y="15" width="70" height="70" rx="10" fill="#0069d9" />
-          <rect x="20" y="25" width="50" height="50" rx="8" fill="white" opacity="0.15" />
-
-          <!-- Stock Chart Line -->
-          <polyline points="20,65 35,50 45,58 55,40 65,48 80,30" stroke="white" stroke-width="4" fill="none"
-            stroke-linecap="round" stroke-linejoin="round" />
-
-          <!-- Text Elements -->
-          <text x="100" y="50" font-family="Arial, sans-serif" font-size="28" font-weight="bold"
-            fill="#0069d9">BBRI</text>
-          <text x="100" y="75" font-family="Arial, sans-serif" font-size="18" fill="#444">Predict</text>
-
-          <!-- Decorative Elements -->
-          <circle cx="182" cy="50" r="4" fill="#0069d9" />
-          <path d="M200,45 L210,45 L205,55 Z" fill="#0069d9" />
-
-          <!-- Squares representing data points -->
-          <rect x="225" y="38" width="8" height="8" fill="#0069d9" transform="rotate(45, 229, 42)" />
-          <rect x="245" y="48" width="8" height="8" fill="#0069d9" transform="rotate(45, 249, 52)" />
-          <rect x="265" y="33" width="8" height="8" fill="#0069d9" transform="rotate(45, 269, 37)" />
-          <rect x="285" y="53" width="8" height="8" fill="#0069d9" transform="rotate(45, 289, 57)" />
-
-          <!-- Connecting dashed line -->
-          <line x1="229" y1="42" x2="249" y2="52" stroke="#0069d9" stroke-width="1.5" stroke-dasharray="3,2" />
-          <line x1="249" y1="52" x2="269" y2="37" stroke="#0069d9" stroke-width="1.5" stroke-dasharray="3,2" />
-          <line x1="269" y1="37" x2="289" y2="57" stroke="#0069d9" stroke-width="1.5" stroke-dasharray="3,2" />
-        </svg>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto" id="navlist"></ul>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/bootstrap.bundle.min.js; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.allorigins.win; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BBRI Stock Price Estimation</title>
+    <meta
+      name="description"
+      content="Demo estimasi Close saham BBRI dengan Regresi Linear dan TensorFlow.js."
+    />
+    <meta name="author" content="Virgiawan" />
+    <meta name="theme-color" content="#0069d9" />
+    <link rel="icon" href="./images/favicon.png" />
+    <link rel="apple-touch-icon" href="./images/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha512-t4GWSVZO1eC8BM339Xd7Uphw5s17a86tIZIj8qRxhnKub6WoyhnrxeCIMeAqBPgdZGlCcG2PrZjMc+Wr78+5Xg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <body>
+    <header>
+      <button id="skip-link" class="skip-link" type="button">Menuju konten utama</button>
+      <nav
+        class="navbar navbar-expand-lg navbar-light bg-light sticky-top"
+        aria-label="Navigasi utama"
+      >
+        <div class="container">
+          <a class="navbar-brand" href="#/" aria-label="Beranda BBRI Stock Price Estimation">
+            <svg
+              width="140"
+              height="40"
+              viewBox="10 15 285 55"
+              xmlns="http://www.w3.org/2000/svg"
+              class="me-2"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="10" y="15" width="70" height="70" rx="10" fill="#0069d9" />
+              <rect x="20" y="25" width="50" height="50" rx="8" fill="white" opacity="0.15" />
+              <polyline
+                points="20,65 35,50 45,58 55,40 65,48 80,30"
+                stroke="white"
+                stroke-width="4"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <text
+                x="100"
+                y="50"
+                font-family="Arial, sans-serif"
+                font-size="28"
+                font-weight="bold"
+                fill="#0069d9"
+              >
+                BBRI
+              </text>
+              <text x="100" y="75" font-family="Arial, sans-serif" font-size="18" fill="#444">
+                Predict
+              </text>
+            </svg>
+          </a>
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav"
+            aria-controls="navbarNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto" id="navlist"></ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <main tabindex="-1" id="main-content" class="main-content">
+      <div class="loading-container" id="loading" role="status">
+        <div class="spinner-border text-primary me-2" aria-hidden="true"></div>
+        <span>Memuat data BBRI...</span>
       </div>
-    </div>
-  </nav>
-  <main tabIndex="-1" id="main-content" class="main-content">
-    <div 
-      class="container"
-      style="display: flex; justify-content: center; align-items: center; height: 80vh; font-size: 1.5rem; color: #333;"
-      id="loading"
-    >
-      <div class="spinner-border text-primary me-2" role="status" aria-hidden="true">
-        <span class="visually-hidden">Loading...</span>
+    </main>
+    <footer class="footer text-center">
+      <div class="container">
+        <p>© 2026 Virgiawan. All rights reserved.</p>
+        <p class="mb-0">
+          Demo estimasi harga penutupan (Close) dengan Regresi Linear / Least Squares Loss
+          menggunakan TensorFlow.js. Bukan saran investasi.
+        </p>
       </div>
-      <span class="loading-text">
-        Memuat data BBRI...
-      </span>
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer class="footer text-center">
-    <div class="container">
-      <p class="mb-0">© 2025 Achmad Eriel Pangestu. All rights reserved.</p>
-    </div>
-  </footer>
-
-  <!-- Bootstrap 5.3 JS Bundle -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const localStorageDate = localStorage.getItem('fetchDate');
-      const localStorageData = localStorage.getItem('fetchData');
-      const loadingElement = document.getElementById('loading');
-      if (localStorageDate || localStorageData) {
-        loadingElement.style.display = 'none';
-      }
-    });
-  </script>
-</body>
-
+    </footer>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"
+      integrity="sha512-VK2zcvntEufaimc+efOYi622VN5ZacdnufnmX7zIhCPmjhKnOi9ZDMtg1/ug5l183f19gG1/cBstPO4D8N/Img=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </body>
 </html>

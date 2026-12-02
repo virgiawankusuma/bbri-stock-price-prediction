@@ -1,7 +1,6 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
-const Dotenv = require('dotenv-webpack');
 
 module.exports = {
   entry: {
@@ -10,6 +9,7 @@ module.exports = {
   output: {
     filename: '[name].bundle.js',
     path: path.resolve(__dirname, 'dist'),
+    publicPath: 'auto',
   },
   module: {
     rules: [
@@ -20,15 +20,30 @@ module.exports = {
     ],
   },
   plugins: [
-    new Dotenv(),
     new HtmlWebpackPlugin({
       template: path.resolve(__dirname, 'src/index.html'),
     }),
     new CopyWebpackPlugin({
       patterns: [
         {
-          from: path.resolve(__dirname, 'src/public/'),
-          to: path.resolve(__dirname, 'dist/'),
+          from: path.resolve(__dirname, 'src/public/images/favicon.png'),
+          to: 'images/favicon.png',
+        },
+        {
+          from: path.resolve(__dirname, 'src/public/images/illustration2.png'),
+          to: 'images/illustration2.png',
+        },
+        {
+          from: path.resolve(__dirname, 'src/public/data/BBRI.json'),
+          to: 'data/BBRI.json',
+        },
+        {
+          from: path.resolve(__dirname, 'src/public/model/tfjs_model_json/model.json'),
+          to: 'model/tfjs_model_json/model.json',
+        },
+        {
+          from: path.resolve(__dirname, 'src/public/model/tfjs_model_json/group1-shard1of1.bin'),
+          to: 'model/tfjs_model_json/group1-shard1of1.bin',
         },
       ],
     }),

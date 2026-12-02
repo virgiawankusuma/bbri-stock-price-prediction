@@ -3,8 +3,7 @@ import AboutPage from '../pages/about/about-page';
 import PredictPage from '../pages/predict/predict-page';
 
 export const routes = {
-  '/': () => new HomePage(),
-  '/predict': () => new PredictPage(),
-  '/about': () => new AboutPage(),
-
+  '/': (dataContext) => new HomePage(dataContext),
+  '/predict': (dataContext) => new PredictPage(dataContext),
+  '/about': (dataContext) => new AboutPage(dataContext),
 };

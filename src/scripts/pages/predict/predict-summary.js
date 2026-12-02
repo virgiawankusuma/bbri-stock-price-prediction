@@ -1,47 +1,17 @@
+import { escapeHtml } from '../../utils/core-helpers.cjs';
+
 export default class PredictSummary {
-  constructor() {
-    this.result = null; // Simpan hasil prediksi untuk digunakan di render
-  }
-
   render() {
-    const predictionDate = this.result?.predictedPrice.predictedDate ?? '';
-    const predictionValue = parseFloat((Math.floor(this.result?.predictedPrice.value * 100) / 100).toFixed(2)) ?? 0;
-    const predictionDirection = this.result?.predictedPrice.direction;
-    const predictionChange = this.result?.predictedPrice.percentageChange ?? '';
-
-    const summaryText = `Harga saham BBRI diprediksi <b>${predictionDirection === 'up' ? 'naik' : 'turun'}</b> sebesar <b>${Math.abs(predictionChange)}%</b> pada <b>${predictionDate}</b> dibandingkan dengan harga penutupan sebelumnya <b>Rp. ${predictionValue}</b>. Ini menunjukkan bahwa ${predictionDirection === 'up' ? 'investor optimis' : 'investor pesimis'} terhadap kinerja saham BBRI di masa mendatang.`;
-
-    return `
-      <h2 class="section-title mb-3 text-center">📄 Ringkasan Kesimpulan</h2>
-      <h3 class="section-subtitle text-center">Kesimpulan Singkat dari Prediksi yang dihasilkan</h3>
-      <q class="quote-text">
-        ${summaryText}
-      </q>
-    `;
+    const price = this.result?.predictedPrice;
+    return `<h2 class="section-title text-center">Ringkasan estimasi</h2><p class="quote-text">Estimasi Close untuk tanggal observasi <strong>${escapeHtml(price?.observationDate ?? '–')}</strong> (tanggal prediksi: <strong>${escapeHtml(price?.predictedDate ?? '–')}</strong>) adalah <strong>Rp. ${escapeHtml(price?.value ?? '–')}</strong>. Selisih terhadap Adjusted Close input: <strong>Rp. ${escapeHtml(price?.change ?? '–')}</strong>. Hasil ini merupakan keluaran model, bukan indikator sentimen atau saran investasi.</p>`;
   }
-
-  init() {
-  }
-
   mount(container, result) {
-    if (typeof container === 'string') {
-      container = document.getElementById(container);
-    }
-    
-    if (!container) {
-      console.error('Container not found');
-      return;
-    }
-    this.result = result; // Simpan hasil prediksi untuk digunakan di render
-    container.innerHTML = this.render();
-    this.init();
-    this.element = container;
+    this.result = result;
+    this.element = typeof container === 'string' ? document.getElementById(container) : container;
+    if (this.element) this.element.innerHTML = this.render();
   }
-
   unmount() {
-    if (this.element) {
-      this.element.innerHTML = '';
-      this.element = null;
-    }
+    if (this.element) this.element.innerHTML = '';
+    this.element = null;
   }
 }

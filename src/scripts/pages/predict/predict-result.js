@@ -1,9 +1,9 @@
-import PredictChart from "./predict-chart";
-import PredictTable from "./predict-table";
-import PredictSummary from "./predict-summary";
-import PredictEvaluation from "./predict-evaluation";
-
-import { resetPredict } from "../../utils/index.js";
+import PredictChart from './predict-chart.js';
+import PredictTable from './predict-table.js';
+import PredictSummary from './predict-summary.js';
+import PredictEvaluation from './predict-evaluation.js';
+import { resetPredict } from '../../utils/index.js';
+import { escapeHtml } from '../../utils/core-helpers.cjs';
 
 export default class PredictResult {
   constructor() {
@@ -16,9 +16,13 @@ export default class PredictResult {
   }
 
   render() {
-    const predictionValue = parseFloat((Math.floor(this.result?.predictedPrice.value * 100) / 100).toFixed(2)) ?? 0;
+    const rawValue = this.result?.predictedPrice.value;
+    const predictionValue = Number.isFinite(rawValue)
+      ? parseFloat((Math.floor(rawValue * 100) / 100).toFixed(2))
+      : 0;
     const predictionDirection = this.result?.predictedPrice.direction;
-    const predictionDirectionIcon = predictionDirection === 'up' ? 'fa-caret-up text-success' : 'fa-caret-down text-danger';
+    const predictionDirectionIcon =
+      predictionDirection === 'up' ? 'fa-caret-up text-success' : 'fa-caret-down text-danger';
     const predictionDate = this.result?.predictedPrice.predictedDate ?? '';
     const predictionChange = this.result?.predictedPrice.percentageChange ?? '';
 
@@ -27,17 +31,17 @@ export default class PredictResult {
         <div class="card pt-4 shadow-sm">
           <div class="card-body">
             <h2 class="section-title mb-3 text-center">📊 Hasil Prediksi</h2>
-            <h3 class="section-subtitle text-center">Perkiraan Harga Saham BBRI Mendatang</h3>
+            <h3 class="section-subtitle text-center">Estimasi Harga Penutupan (Close) untuk tanggal observasi yang dipilih</h3>
 
             <div class="text-center mb-3">
               <div class="prediction-value">
-                Rp. ${predictionValue} <i class="fa-solid ${predictionDirectionIcon}"></i>
+                Rp. ${escapeHtml(predictionValue)} <i class="fa-solid ${predictionDirectionIcon}" aria-hidden="true"></i>
               </div>
               <p class="text-muted">
-                ${predictionDate}
+                ${escapeHtml(predictionDate)} · Selisih terhadap Adjusted Close input: Rp. ${escapeHtml(this.result?.predictedPrice.change ?? '–')}
               </p>
               <div class="mb-3 ${predictionDirection === 'up' ? 'text-success' : 'text-danger'}"> 
-                ${predictionDirection === 'up' ? '+' : ''} ${predictionChange}% dari harga penutupan sebelumnya
+                ${escapeHtml(predictionDirection === 'up' ? '+' : '')} ${escapeHtml(predictionChange)}% dari harga penutupan sebelumnya
               </div>
               <div class="d-flex justify-content-center gap-2 mt-3">
                 <button class="btn btn-primary" id="predict-detail-button">Lihat Detail <i class="fa-solid fa-plus"></i></button>
@@ -76,15 +80,10 @@ export default class PredictResult {
 
     if (hideDetailBtn) {
       hideDetailBtn.addEventListener('click', () => {
-        const chartContainer = document.getElementById('predict-chart-container');
-        const tableContainer = document.getElementById('predict-table-container');
-        const summaryContainer = document.getElementById('predict-summary-container');
-        const evaluationContainer = document.getElementById('predict-evaluation-container');
-
-        chartContainer.innerHTML = '';
-        tableContainer.innerHTML = '';
-        summaryContainer.innerHTML = '';
-        evaluationContainer.innerHTML = '';
+        this.predictChart.unmount();
+        this.predictTable.unmount();
+        this.predictSummary.unmount();
+        this.predictEvaluation.unmount();
 
         detailBtn.classList.remove('visually-hidden');
         hideDetailBtn.classList.add('visually-hidden');
@@ -92,10 +91,9 @@ export default class PredictResult {
     }
 
     if (newPredBtn) {
-      newPredBtn.addEventListener('click', (event) => {      
+      newPredBtn.addEventListener('click', (event) => {
         event.preventDefault();
-        resetPredict();
-        this.unmount();
+        resetPredict(this);
       });
     }
   }
@@ -105,12 +103,12 @@ export default class PredictResult {
     if (typeof container === 'string') {
       container = document.getElementById(container);
     }
-    
+
     if (!container) {
       console.error('Container not found');
       return;
     }
-    
+
     this.result = result; // Simpan hasil prediksi ke dalam instance
     container.innerHTML = this.render();
     this.init();
@@ -118,6 +116,10 @@ export default class PredictResult {
   }
 
   unmount() {
+    this.predictChart.unmount();
+    this.predictTable.unmount();
+    this.predictSummary.unmount();
+    this.predictEvaluation.unmount();
     if (this.element) {
       this.element.innerHTML = '';
       this.element = null;

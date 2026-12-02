@@ -1,83 +1,46 @@
 import Chart from 'chart.js/auto';
-import getActualPredictionPrice  from '../../utils/get_actual_prediction_price.js';
+import getActualPredictionPrice from '../../utils/get_actual_prediction_price.js';
 
 export default class PredictChart {
-  costructor() {
-    this.result = null; // untuk nyimpan data hasil prediksi
+  constructor() {
+    this.result = null;
+    this.chart = null;
   }
 
   render() {
-    return `
-      <h2 class="section-title mb-3 text-center">📈 Grafik Perbandingan Harga</h2>
-      <h3 class="section-subtitle text-center">Visualisasi Tren: Harga Aktual vs Prediksi</h3>
-      <div class="chart-container">
-        <canvas id="predict-chart" width="400" height="150"></canvas>
-      </div>
-    `;
+    return `<h2 class="section-title text-center">Evaluasi harga historis</h2><h3 class="section-subtitle text-center">Close aktual dan estimasi</h3><div class="chart-container"><canvas id="predict-chart" aria-label="Grafik Close aktual dan estimasi" role="img"></canvas></div>`;
   }
 
   init() {
-    getActualPredictionPrice(this.result);
+    this.chart?.destroy();
     const { labels, actualPrices, predictedPrices } = getActualPredictionPrice(this.result);
-
-    const ctx = document.getElementById('predict-chart').getContext('2d');
-    new Chart(ctx, {
+    this.chart = new Chart(document.getElementById('predict-chart').getContext('2d'), {
       type: 'line',
       data: {
-        labels : labels.reverse(),
-        // labels: 
+        labels: [...labels].reverse(),
         datasets: [
-          {
-            label: 'Harga Aktual',
-            data: actualPrices.reverse(),
-            borderColor: 'rgba(75, 192, 192, 1)',
-            backgroundColor: 'rgba(75, 192, 192, 0.2)',
-          },
-          {
-            label: 'Harga Prediksi',
-            data: predictedPrices.reverse(),
-            borderColor: 'rgba(255, 99, 132, 1)',
-            backgroundColor: 'rgba(255, 99, 132, 0.2)',
-          },
+          { label: 'Close aktual', data: [...actualPrices].reverse(), borderColor: '#146c43' },
+          { label: 'Close estimasi', data: [...predictedPrices].reverse(), borderColor: '#b91c1c' },
         ],
       },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: {
-            position: 'top',
-          },
-        },
-      },
+      options: { responsive: true, plugins: { legend: { position: 'top' } } },
     });
-    const canvas = document.getElementById('predict-chart');
-    const tooltip = document.createElement('div');
-    tooltip.className = 'chart-tooltip';
-    tooltip.style.position = 'absolute';
-
-    canvas.parentNode.appendChild(tooltip);
   }
 
   mount(container, result) {
-    if (typeof container === 'string') {
-      container = document.getElementById(container);
-    }
-    
-    if (!container) {
-      console.error('Container not found');
-      return;
-    }
-    
-    this.result = result; // Simpan hasil prediksi untuk digunakan di render
+    container = typeof container === 'string' ? document.getElementById(container) : container;
+    if (!container) return;
+    this.chart?.destroy();
+    this.result = result;
     container.innerHTML = this.render();
-    this.init();
     this.element = container;
+    this.init();
   }
 
   unmount() {
-    if (this.element) {
-      this.element.innerHTML = '';
-      this.element = null;
-    }
+    this.chart?.destroy();
+    this.chart = null;
+    if (this.element) this.element.innerHTML = '';
+    this.element = null;
   }
 }

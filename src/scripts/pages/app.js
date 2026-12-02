@@ -6,56 +6,49 @@ import { routes } from '../routes/routes';
 export default class App {
   #content;
   #skipLinkButton;
+  #dataContext;
+  #page;
+  #renderToken = 0;
 
-  constructor({ content, skipLinkButton }) {
+  constructor({ content, skipLinkButton, dataContext }) {
     this.#content = content;
     this.#skipLinkButton = skipLinkButton;
-
+    this.#dataContext = dataContext;
     this.#init();
   }
 
   #init() {
     setupSkipToContent(this.#skipLinkButton, this.#content);
+    this.#updateShadow();
+    window.addEventListener('scroll', () => this.#updateShadow(), { passive: true });
+  }
+
+  #updateShadow() {
+    document.querySelector('.navbar')?.classList.toggle('shadow-sm', window.scrollY > 0);
   }
 
   #setupNavigationList() {
     const navlist = document.querySelector('#navlist');
-    navlist.innerHTML = generateMainNavigationListTemplate();
+    if (navlist) navlist.innerHTML = generateMainNavigationListTemplate();
   }
 
   async renderPage() {
-    const url = getActiveRoute();
-    const route = routes[url];
-    const navbar = document.querySelector('.navbar');
-    
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 0) {
-        navbar.classList.add('shadow-sm');
-      } else {
-        navbar.classList.remove('shadow-sm');
+    const token = ++this.#renderToken;
+    const route = routes[getActiveRoute()] || routes['/'];
+    const page = route(this.#dataContext);
+    this.#page?.unmount?.();
+    const render = async () => {
+      const html = await page.render();
+      if (token !== this.#renderToken) return;
+      this.#content.innerHTML = html;
+      this.#page = page;
+      await page.afterRender?.();
+      if (token === this.#renderToken) {
+        this.#setupNavigationList();
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
-    });
-
-    // Get page instance
-    const page = route();
-
-    if (!document.startViewTransition) {
-      this.#content.innerHTML = await page.render();
-      await page.afterRender();
- 
-      return;
-    }
-
-     // Update DOM with view transition
-    document.startViewTransition(async () => {
-      this.#content.innerHTML = await page.render();
-      await page.afterRender();
-    });
-
-    // this.#content.innerHTML = await page.render();
-    // await page.afterRender();
-
-    scrollTo({ top: 0, behavior: 'instant' });
-    this.#setupNavigationList();
+    };
+    if (document.startViewTransition) document.startViewTransition(render);
+    else await render();
   }
 }
